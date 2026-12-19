@@ -47,7 +47,7 @@ export function Reveal({
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`transform-gpu will-change-[transform,opacity] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible
           ? "translate-y-0 opacity-100"
           : "translate-y-6 opacity-0"

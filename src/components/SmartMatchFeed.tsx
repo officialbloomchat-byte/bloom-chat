@@ -56,7 +56,7 @@ export function SmartMatchFeed() {
             trigger: pinWrapRef.current,
             start: "top top",
             end: "+=850",
-            scrub: 0.9,
+            scrub: 1.2,
             pin: true,
             anticipatePin: 1,
           },

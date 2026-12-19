@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageCircle, SlidersHorizontal, User } from "lucide-react";
+import { BloomLogo } from "@/components/BloomLogo";
 
 export function PhoneMockup({
   children,
@@ -53,11 +54,11 @@ export function PhoneMockup({
             aria-label="Bloom Feed tab"
             className={`flex h-8 w-8 items-center justify-center rounded-full font-bold transition ${
               activeTab === "discover"
-                ? "bg-wine-100 text-wine-500"
-                : "text-wine-500"
+                ? "bg-wine-100"
+                : ""
             }`}
           >
-            <span className="text-lg leading-none">b</span>
+            <BloomLogo className="h-5 w-5" />
           </button>
           <button
             type="button"

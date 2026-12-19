@@ -4,27 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { BloomLogo, BloomWordmark } from "@/components/BloomLogo";
 import { WaitlistButton } from "@/components/WaitlistButton";
 
 export function BrandGlyph({ className = "h-7 w-7" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        d="M12 6.5V22.5C12 26.09 14.91 29 18.5 29C22.09 29 25 26.09 25 22.5C25 18.91 22.09 16 18.5 16C16.29 16 14.34 17.1 13.17 18.78"
-        stroke="currentColor"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="18.5" cy="22.5" r="2.2" fill="currentColor" />
-    </svg>
-  );
+  return <BloomLogo className={className} />;
 }
 
 export function Navbar() {
@@ -49,7 +33,7 @@ export function Navbar() {
       {/* Hero Top Bar (Visible at top of Hero on /) */}
       {isHome ? (
         <header
-          className={`absolute inset-x-0 top-6 z-40 mx-auto max-w-[1360px] px-8 transition-opacity duration-300 sm:top-8 sm:px-12 ${
+          className={`transform-gpu will-change-opacity absolute inset-x-0 top-6 z-40 mx-auto max-w-[1360px] px-8 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:top-8 sm:px-12 ${
             scrolled ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
         >
@@ -72,9 +56,9 @@ export function Navbar() {
             <Link
               href="/"
               aria-label="Bloom Chat Home"
-              className="text-white transition hover:scale-105"
+              className="drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition hover:scale-105"
             >
-              <BrandGlyph className="h-8 w-8" />
+              <BloomWordmark light iconClassName="h-8 w-8" />
             </Link>
 
             <div className="flex items-center gap-2">
@@ -94,7 +78,7 @@ export function Navbar() {
 
       {/* Scrolled / Subpage Fixed White Header */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b border-wine-100 bg-white/92 backdrop-blur-md transition-transform duration-300 ${
+        className={`transform-gpu will-change-transform fixed inset-x-0 top-0 z-50 border-b border-wine-100 bg-white/92 backdrop-blur-md transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           showFloatingWhiteBar ? "translate-y-0" : "-translate-y-full"
         }`}
       >
@@ -126,9 +110,9 @@ export function Navbar() {
           <Link
             href="/"
             aria-label="Bloom Chat Home"
-            className="flex items-center gap-2 text-wine-600 transition hover:scale-105"
+            className="flex items-center transition hover:scale-105"
           >
-            <BrandGlyph className="h-7 w-7" />
+            <BloomWordmark compact iconClassName="h-7 w-7" />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -157,9 +141,8 @@ export function Navbar() {
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 font-bold text-wine-600">
-                  <BrandGlyph className="h-6 w-6" />
-                  Bloom Chat
+                <span className="flex items-center gap-2">
+                  <BloomWordmark compact iconClassName="h-7 w-7" />
                 </span>
                 <button
                   type="button"

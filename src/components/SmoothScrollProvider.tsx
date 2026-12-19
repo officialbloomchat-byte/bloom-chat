@@ -14,6 +14,9 @@ export function SmoothScrollProvider({
   children: React.ReactNode;
 }) {
   useEffect(() => {
+    gsap.config({ force3D: true });
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -29,8 +32,10 @@ export function SmoothScrollProvider({
     }
 
     const lenis = new Lenis({
-      duration: 1.1,
+      lerp: 0.085,
       smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.15,
     });
 
     lenis.on("scroll", ScrollTrigger.update);
@@ -43,6 +48,9 @@ export function SmoothScrollProvider({
     gsap.ticker.lagSmoothing(0);
 
     window.addEventListener("load", sortAndRefresh);
+    void document.fonts?.ready?.then(() => {
+      window.requestAnimationFrame(sortAndRefresh);
+    });
     const refreshTimer = window.setTimeout(sortAndRefresh, 350);
 
     return () => {

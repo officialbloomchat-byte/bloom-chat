@@ -12,6 +12,10 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  icons: {
+    icon: "/images/bloom-icon.png",
+    apple: "/images/bloom-icon.png",
+  },
   keywords: [
     "Bloom Chat",
     "dating app",

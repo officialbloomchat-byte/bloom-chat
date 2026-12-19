@@ -83,7 +83,7 @@ function InteractiveMomentCard({
           hovered ? -6 : 0
         }px)`,
       }}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm transition-all duration-300 ease-out hover:border-[#8E1F42]/50 hover:shadow-2xl hover:shadow-[#8E1F42]/18 dark:border-[#E3B6A0]/20 dark:bg-[#260A14]"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm will-change-transform transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#8E1F42]/50 hover:shadow-2xl hover:shadow-[#8E1F42]/18 dark:border-[#E3B6A0]/20 dark:bg-[#260A14]"
     >
       <div className="relative aspect-[4/4.3] w-full overflow-hidden">
         {/* Story Progress Bar */}

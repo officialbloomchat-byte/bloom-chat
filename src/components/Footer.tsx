@@ -5,7 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
-import { BrandGlyph } from "@/components/Navbar";
+import { BloomLogo } from "@/components/BloomLogo";
 import { StoreButtons } from "@/components/StoreButtons";
 import { WaitlistButton } from "@/components/WaitlistButton";
 import { siteConfig } from "@/config/site";
@@ -63,8 +63,8 @@ export function Footer() {
           <div className="flex flex-col items-start justify-between gap-6 border-b border-white/10 pb-10 md:flex-row md:items-center">
             <div className="space-y-2">
               <Link href="/" className="group inline-flex items-center gap-3">
-                <span className="bg-wine-gradient flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-lg shadow-wine-700/40 ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-105">
-                  <BrandGlyph className="h-6 w-6" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF8F8] p-1.5 shadow-lg shadow-wine-700/40 ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-105">
+                  <BloomLogo className="h-full w-full" />
                 </span>
                 <span className="text-[28px] font-bold tracking-tight text-white">
                   bloom chat

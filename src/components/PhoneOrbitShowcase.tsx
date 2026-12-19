@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { BloomLogo } from "@/components/BloomLogo";
 import {
   BadgeCheck,
   Compass,
@@ -115,7 +116,7 @@ export function PhoneOrbitShowcase() {
             trigger: sectionRef.current,
             start: "top top",
             end: "+=1400",
-            scrub: 1,
+            scrub: 1.25,
             pin: true,
             anticipatePin: 1,
           },
@@ -227,15 +228,16 @@ export function PhoneOrbitShowcase() {
                 chipWrapRefs.current[idx] = el;
               }}
               className={`${chip.pos} ${chip.anim} absolute z-20 hidden lg:block`}
-              style={{ perspective: "900px" }}
+              style={{ perspective: "900px", transformStyle: "preserve-3d" }}
             >
-              <div className="relative flex items-center justify-center">
+              <div className="relative flex items-center justify-center" style={{ transformStyle: "preserve-3d" }}>
                 {/* Front Face: User Chip */}
                 <div
                   ref={(el) => {
                     frontFaceRefs.current[idx] = el;
                   }}
-                  className="flex items-center gap-3 rounded-full border border-wine-200/70 bg-white px-3.5 py-2 shadow-[0_20px_60px_rgba(27,18,24,0.08)]"
+                  style={{ backfaceVisibility: "hidden" }}
+                  className="will-change-transform flex items-center gap-3 rounded-full border border-wine-200/70 bg-white px-3.5 py-2 shadow-[0_20px_60px_rgba(27,18,24,0.08)]"
                 >
                   <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
                     <Image
@@ -261,8 +263,8 @@ export function PhoneOrbitShowcase() {
                   ref={(el) => {
                     backFaceRefs.current[idx] = el;
                   }}
-                  className="absolute overflow-hidden rounded-2xl border border-wine-200/70 bg-white p-2 shadow-[0_20px_60px_rgba(27,18,24,0.1)]"
-                  style={{ width: "188px" }}
+                  className="will-change-transform absolute overflow-hidden rounded-2xl border border-wine-200/70 bg-white p-2 shadow-[0_20px_60px_rgba(27,18,24,0.1)]"
+                  style={{ width: "188px", backfaceVisibility: "hidden" }}
                 >
                   <div className="relative h-20 w-full overflow-hidden rounded-xl">
                     <Image
@@ -426,9 +428,7 @@ export function PhoneOrbitShowcase() {
             <div className="flex flex-col items-center gap-2 pt-1">
               <div className="flex w-full items-center justify-around px-4">
                 <User className="h-5 w-5 text-zinc-400" />
-                <span className="text-xl font-bold leading-none text-wine-500">
-                  b
-                </span>
+                <BloomLogo className="h-6 w-6" />
                 <span className="relative text-zinc-400">
                   <MessageCircle className="h-5 w-5" />
                   <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-wine-500" />

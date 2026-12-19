@@ -77,7 +77,7 @@ export function VerificationShowcase() {
             trigger: sectionRef.current,
             start: "top top",
             end: "+=1400",
-            scrub: 1,
+            scrub: 1.25,
             pin: true,
             anticipatePin: 1,
           },

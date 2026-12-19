@@ -40,8 +40,8 @@ export function HeroShowcase() {
       if (bgRef.current) {
         gsap.fromTo(
           bgRef.current,
-          { scale: 1.1 },
-          { scale: 1, duration: 1.6, ease: "power2.out" }
+          { scale: 1.09 },
+          { scale: 1, duration: 1.8, ease: "power3.out", force3D: true }
         );
       }
       if (headlineRef.current) {
@@ -52,9 +52,10 @@ export function HeroShowcase() {
           {
             y: 0,
             opacity: 1,
-            duration: 0.75,
+            duration: 0.85,
             stagger: 0.08,
-            ease: "power3.out",
+            ease: "expo.out",
+            force3D: true,
           }
         );
       }
@@ -62,19 +63,20 @@ export function HeroShowcase() {
         gsap.fromTo(
           frameBoxRef.current,
           { opacity: 0, scale: 0.94 },
-          { opacity: 1, scale: 1, duration: 0.8, delay: 0.2, ease: "power2.out" }
+          { opacity: 1, scale: 1, duration: 0.9, delay: 0.18, ease: "power3.out", force3D: true }
         );
       }
       if (buttonsRef.current) {
         gsap.fromTo(
           buttonsRef.current,
-          { scale: 0.6, opacity: 0 },
+          { scale: 0.65, opacity: 0 },
           {
             scale: 1,
             opacity: 1,
-            duration: 0.55,
-            delay: 0.4,
-            ease: "back.out(1.7)",
+            duration: 0.65,
+            delay: 0.36,
+            ease: "back.out(1.6)",
+            force3D: true,
           }
         );
       }
@@ -105,21 +107,22 @@ export function HeroShowcase() {
           height: ringSize,
           borderRadius: "9999px",
           boxShadow: "0 0 40px rgba(192,74,110,0.5)",
-          duration: 0.72,
-          ease: "power3.inOut",
+          duration: 0.85,
+          ease: "expo.inOut",
         });
 
         gsap.to(inner, {
           opacity: 0,
-          duration: 0.28,
-          ease: "power1.out",
+          duration: 0.32,
+          ease: "power2.out",
         });
 
         gsap.to(btns, {
           opacity: 0,
           scale: 0.85,
-          duration: 0.28,
-          ease: "power1.out",
+          duration: 0.3,
+          ease: "power2.out",
+          force3D: true,
         });
 
         // Spring left ring onto woman's face
@@ -129,9 +132,10 @@ export function HeroShowcase() {
           {
             scale: 1,
             opacity: 1,
-            duration: 0.72,
+            duration: 0.82,
             delay: 0.08,
-            ease: "back.out(1.3)",
+            ease: "back.out(1.25)",
+            force3D: true,
           }
         );
 
@@ -141,9 +145,10 @@ export function HeroShowcase() {
           {
             y: 0,
             opacity: 1,
-            duration: 0.55,
+            duration: 0.65,
             delay: 0.28,
-            ease: "power3.out",
+            ease: "expo.out",
+            force3D: true,
           }
         );
       } else {
@@ -155,34 +160,40 @@ export function HeroShowcase() {
           height: isMobile ? 250 : 325,
           borderRadius: "24px",
           boxShadow: "0 0 0 rgba(0,0,0,0)",
-          duration: 0.65,
-          ease: "power3.inOut",
+          duration: 0.78,
+          ease: "expo.inOut",
         });
 
         gsap.to(inner, {
           opacity: 1,
-          duration: 0.35,
+          duration: 0.42,
           delay: 0.25,
+          ease: "power2.out",
         });
 
         gsap.to(btns, {
           opacity: 1,
           scale: 1,
-          duration: 0.35,
+          duration: 0.42,
           delay: 0.25,
+          ease: "power2.out",
+          force3D: true,
         });
 
         gsap.to(leftRing, {
           scale: 0.5,
           opacity: 0,
-          duration: 0.4,
-          ease: "power2.in",
+          duration: 0.45,
+          ease: "power2.inOut",
+          force3D: true,
         });
 
         gsap.to(matchText, {
           y: 12,
           opacity: 0,
-          duration: 0.25,
+          duration: 0.3,
+          ease: "power2.in",
+          force3D: true,
         });
       }
     }, heroRef);
