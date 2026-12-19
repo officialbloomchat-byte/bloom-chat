@@ -1,11 +1,6 @@
-# Bloom Chat
+# Bloom Chat — Full-Stack Next.js & React Platform
 
-Bloom Chat is a privacy-first dating and conversation web platform built with **React 19** and **Next.js 16** App Router API routes, styled in a deep Wine & Rose palette with custom GSAP + Lenis choreography.
-
-## Engineering & Credits
-
-- **Lead Architect & Developer:** Amit Sharma
-- **Contributor:** Shivam Rajput
+Bloom Chat is a modern, privacy-first dating and conversation web platform built with a **React 19** frontend and **Next.js 16** backend API routes, styled in a deep **Wine / Maroon / Burgundy** palette.
 
 ## Architecture
 
