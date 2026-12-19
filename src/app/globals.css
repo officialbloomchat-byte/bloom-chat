@@ -1,0 +1,176 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --wine-50: #fbf1f4;
+  --wine-100: #f6e2e8;
+  --wine-200: #ebc3cf;
+  --wine-300: #d88ea5;
+  --wine-400: #c04a6e;
+  --wine-500: #a02a4f;
+  --wine-600: #8b1e41;
+  --wine-700: #741835;
+  --wine-900: #3a0c1b;
+  --footer-bg: #1a0710;
+  --ink: #1b1218;
+  --body-copy: #6e6168;
+
+  --background: #ffffff;
+  --foreground: #1b1218;
+}
+
+.dark {
+  --background: #14050b;
+  --foreground: #fff9fa;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-wine-50: var(--wine-50);
+  --color-wine-100: var(--wine-100);
+  --color-wine-200: var(--wine-200);
+  --color-wine-300: var(--wine-300);
+  --color-wine-400: var(--wine-400);
+  --color-wine-500: var(--wine-500);
+  --color-wine-600: var(--wine-600);
+  --color-wine-700: var(--wine-700);
+  --color-wine-900: var(--wine-900);
+  --color-footer-bg: var(--footer-bg);
+  --color-ink: var(--ink);
+  --color-body: var(--body-copy);
+  --font-sans: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-eyebrow: "Caveat", cursive;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+::selection {
+  background-color: #ebc3cf;
+  color: #3a0c1b;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fbf1f4;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1a0710;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c04a6e;
+  border-radius: 999px;
+}
+
+.bg-wine-gradient {
+  background: linear-gradient(90deg, #a02a4f 0%, #8b1e41 50%, #741835 100%);
+  background-size: 160% 100%;
+  background-position: 0% 50%;
+}
+
+.bg-wine-gradient:hover {
+  background-position: 100% 50%;
+}
+
+.font-eyebrow {
+  font-family: var(--font-eyebrow);
+  letter-spacing: 0.1em;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
+@keyframes messagePop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heartBurst {
+  0% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  60% {
+    opacity: 0.85;
+    transform: scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes particlePop {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 0px), var(--ty, -36px), 0) scale(0.2);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 4.2s ease-in-out infinite;
+}
+
+.animate-message-pop {
+  animation: messagePop 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-particle-pop {
+  animation: particlePop 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-message-pop,
+  .animate-particle-pop {
+    animation: none !important;
+  }
+}
