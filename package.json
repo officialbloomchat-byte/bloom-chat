@@ -2,6 +2,8 @@
   "name": "bloom-chat",
   "version": "0.1.0",
   "private": true,
+  "author": "Amit Sharma",
+  "contributors": ["Shivam Rajput"],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
