@@ -39,7 +39,7 @@ export function LegalDocumentView({
   document: LegalDocument;
 }) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-24 sm:px-6 lg:px-8">
       {/* Header Banner */}
       <div className="rounded-3xl border border-[#8E1F42]/20 bg-gradient-to-br from-[#FDF2F5] via-white to-[#FAF5F7] p-8 shadow-lg shadow-zinc-200/50 dark:border-[#E3B6A0]/25 dark:from-[#481425] dark:via-[#2B0A15] dark:to-[#1B060D] dark:shadow-black/40 sm:p-10">
         <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#8E1F42] dark:text-[#E3B6A0]">

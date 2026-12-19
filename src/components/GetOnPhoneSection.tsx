@@ -24,11 +24,11 @@ export function GetOnPhoneSection() {
         {
           y: 0,
           opacity: 1,
-          duration: 0.8,
+          duration: 0.75,
           ease: "power3.out",
           scrollTrigger: {
             trigger: panelRef.current,
-            start: "top 85%",
+            start: "top 88%",
             once: true,
           },
         }
@@ -39,21 +39,24 @@ export function GetOnPhoneSection() {
   }, []);
 
   return (
-    <section className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8">
+    <section
+      id="get-on-phone"
+      className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+    >
       <div
         ref={panelRef}
-        className="mx-auto flex max-w-[520px] flex-col items-center rounded-[32px] border border-wine-200/70 bg-wine-100 px-6 py-10 text-center shadow-[0_20px_60px_rgba(27,18,24,0.06)] dark:border-wine-400/25 dark:bg-[#260A14]"
+        className="mx-auto flex max-w-[520px] flex-col items-center rounded-[32px] bg-wine-100 px-6 py-10 text-center"
       >
-        <h2 className="text-[32px] font-bold leading-tight tracking-[-0.02em] text-ink dark:text-white">
+        <h2 className="text-[32px] font-bold leading-tight tracking-[-0.02em] text-ink">
           Get it on phone!
         </h2>
-        <p className="mt-2 text-sm text-body dark:text-wine-200/90">
+        <p className="mt-2 text-sm text-body">
           Find someone your Bloom Chat matches right now!
         </p>
         <div className="mt-6">
           <WaitlistButton size="md" variant="solid" />
         </div>
-        <div className="mt-5">
+        <div className="mt-4">
           <StoreButtons size="sm" />
         </div>
       </div>

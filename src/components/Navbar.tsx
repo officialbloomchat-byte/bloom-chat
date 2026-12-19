@@ -1,256 +1,210 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { BloomLogo } from "@/components/BloomLogo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { WaitlistButton } from "@/components/WaitlistButton";
-import { siteConfig } from "@/config/site";
 
-const SECTION_IDS = ["home", "about", "contact", "license"] as const;
-
-interface PillMetrics {
-  left: number;
-  width: number;
-  visible: boolean;
+export function BrandGlyph({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 36 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M12 6.5V22.5C12 26.09 14.91 29 18.5 29C22.09 29 25 26.09 25 22.5C25 18.91 22.09 16 18.5 16C16.29 16 14.34 17.1 13.17 18.78"
+        stroke="currentColor"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="18.5" cy="22.5" r="2.2" fill="currentColor" />
+    </svg>
+  );
 }
 
 export function Navbar() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
-  const [activeHash, setActiveHash] = useState<string>("#home");
-  const [pill, setPill] = useState<PillMetrics>({
-    left: 0,
-    width: 0,
-    visible: false,
-  });
-
-  const navRef = useRef<HTMLElement | null>(null);
-  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const scrollLockUntilRef = useRef<number>(0);
-
-  const navItems = [...siteConfig.primaryNav, ...siteConfig.legalNav];
-
-  const getActiveHref = useCallback((): string | null => {
-    if (pathname === "/privacy" || pathname === "/terms") {
-      return pathname;
-    }
-    if (pathname === "/") {
-      return `/${activeHash}`;
-    }
-    return null;
-  }, [pathname, activeHash]);
-
-  const measurePill = useCallback(() => {
-    const activeHref = getActiveHref();
-    const navEl = navRef.current;
-    if (!activeHref || !navEl) {
-      setPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-      return;
-    }
-
-    const activeEl = linkRefs.current[activeHref];
-    if (!activeEl) {
-      setPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-      return;
-    }
-
-    const nextLeft = activeEl.offsetLeft;
-    const nextWidth = activeEl.offsetWidth;
-    setPill((prev) =>
-      prev.left === nextLeft && prev.width === nextWidth && prev.visible
-        ? prev
-        : { left: nextLeft, width: nextWidth, visible: true }
-    );
-  }, [getActiveHref]);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(measurePill);
-    window.addEventListener("resize", measurePill);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", measurePill);
+    const onScroll = () => {
+      setScrolled(window.scrollY > window.innerHeight * 0.72);
     };
-  }, [measurePill]);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  useEffect(() => {
-    let scrollRaf = 0;
-
-    const updateFromHash = () => {
-      const currentHash = window.location.hash;
-      if (currentHash && SECTION_IDS.some((id) => `#${id}` === currentHash)) {
-        scrollLockUntilRef.current = performance.now() + 750;
-        setActiveHash(currentHash);
-      }
-    };
-
-    const computeScrollSection = () => {
-      scrollRaf = 0;
-      setScrolled(window.scrollY > 40);
-
-      if (pathname !== "/") return;
-      if (performance.now() < scrollLockUntilRef.current) return;
-
-      const scrollMarker = window.scrollY + 140;
-      let current = "#home";
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= scrollMarker) {
-          current = `#${id}`;
-        }
-      }
-      setActiveHash((prev) => (prev === current ? prev : current));
-    };
-
-    const handleScroll = () => {
-      if (scrollRaf) return;
-      scrollRaf = window.requestAnimationFrame(computeScrollSection);
-    };
-
-    const unlockOnManualInput = () => {
-      scrollLockUntilRef.current = 0;
-    };
-
-    window.addEventListener("hashchange", updateFromHash);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("wheel", unlockOnManualInput, { passive: true });
-    window.addEventListener("touchstart", unlockOnManualInput, { passive: true });
-
-    const initialFrame = window.requestAnimationFrame(() => {
-      if (window.location.hash) {
-        updateFromHash();
-      } else {
-        computeScrollSection();
-      }
-    });
-
-    return () => {
-      window.cancelAnimationFrame(initialFrame);
-      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
-      window.removeEventListener("hashchange", updateFromHash);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("wheel", unlockOnManualInput);
-      window.removeEventListener("touchstart", unlockOnManualInput);
-    };
-  }, [pathname]);
-
-  const activeHref = getActiveHref();
-
-  function handleNavClick(href: string) {
-    setMobileOpen(false);
-    if (href.startsWith("/#")) {
-      scrollLockUntilRef.current = performance.now() + 800;
-      setActiveHash(href.slice(1));
-      const target = document.getElementById(href.slice(2));
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-  }
+  const showFloatingWhiteBar = !isHome || scrolled;
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-wine-100 bg-white/92 shadow-xs backdrop-blur-xl dark:border-wine-400/20 dark:bg-[#1A0710]/92"
-          : "border-b border-transparent bg-white/85 backdrop-blur-md dark:bg-[#14050B]/85"
-      }`}
-    >
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link
-          href="/#home"
-          className="group flex items-center gap-3"
-          onClick={() => handleNavClick("/#home")}
+    <>
+      {/* Hero Top Bar (Visible at top of Hero on /) */}
+      {isHome ? (
+        <header
+          className={`absolute inset-x-0 top-6 z-40 mx-auto max-w-[1360px] px-8 transition-opacity duration-300 sm:top-8 sm:px-12 ${
+            scrolled ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
         >
-          <BloomLogo className="h-9 w-9 transition-transform duration-300 group-hover:scale-105" />
-          <span className="font-display text-xl font-bold tracking-tight text-ink dark:text-white">
-            {siteConfig.name}
-          </span>
-        </Link>
-
-        <nav
-          ref={navRef}
-          className="relative hidden items-center gap-1 lg:flex"
-          aria-label="Main"
-        >
-          <span
-            aria-hidden="true"
-            className="bg-wine-gradient pointer-events-none absolute top-0 bottom-0 left-0 rounded-full shadow-xs transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{
-              width: `${pill.width}px`,
-              transform: `translate3d(${pill.left}px, 0, 0)`,
-              opacity: pill.visible ? 1 : 0,
-            }}
-          />
-
-          {navItems.map((item) => {
-            const active = activeHref === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                ref={(el) => {
-                  linkRefs.current[item.href] = el;
-                }}
-                onClick={() => handleNavClick(item.href)}
-                className={`relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 ${
-                  active
-                    ? "text-white"
-                    : "text-body hover:bg-wine-50 hover:text-wine-500 dark:text-wine-200/90 dark:hover:bg-wine-900/60 dark:hover:text-white"
-                }`}
-              >
-                {item.label}
+          <div className="flex items-center justify-between">
+            <nav
+              className="hidden items-center gap-6 text-[13px] font-medium text-white/90 md:flex"
+              aria-label="Hero"
+            >
+              <Link href="/privacy" className="transition hover:text-wine-200">
+                Privacy
               </Link>
-            );
-          })}
-        </nav>
+              <Link href="/terms" className="transition hover:text-wine-200">
+                Terms
+              </Link>
+              <a href="#footer" className="transition hover:text-wine-200">
+                Contact
+              </a>
+            </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <ThemeToggle />
-          <WaitlistButton size="sm" variant="solid" />
-        </div>
+            <Link
+              href="/"
+              aria-label="Bloom Chat Home"
+              className="text-white transition hover:scale-105"
+            >
+              <BrandGlyph className="h-8 w-8" />
+            </Link>
 
-        <div className="flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
-          <WaitlistButton size="sm" variant="solid" />
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-wine-200 bg-white text-ink dark:border-wine-400/30 dark:bg-[#260A14] dark:text-white"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileOpen}
+            <div className="flex items-center gap-2">
+              <WaitlistButton size="sm" variant="light" />
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open menu"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md md:hidden"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </header>
+      ) : null}
+
+      {/* Scrolled / Subpage Fixed White Header */}
+      <header
+        className={`fixed inset-x-0 top-0 z-50 border-b border-wine-100 bg-white/92 backdrop-blur-md transition-transform duration-300 ${
+          showFloatingWhiteBar ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+          <nav
+            className="hidden items-center gap-6 text-[13px] font-medium text-ink md:flex"
+            aria-label="Main"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
-      </div>
-
-      {mobileOpen ? (
-        <div className="border-t border-wine-100 bg-wine-50 px-4 py-4 dark:border-wine-400/20 dark:bg-[#1A0710] lg:hidden">
-          <nav className="flex flex-col gap-1.5" aria-label="Mobile">
-            {navItems.map((item) => {
-              const active = activeHref === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => handleNavClick(item.href)}
-                  className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
-                    active
-                      ? "bg-wine-gradient text-white"
-                      : "text-ink hover:bg-wine-100 hover:text-wine-600 dark:text-wine-100 dark:hover:bg-wine-900"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            <Link
+              href="/privacy"
+              className="underline-offset-4 transition hover:text-wine-500 hover:underline"
+            >
+              Privacy
+            </Link>
+            <Link
+              href="/terms"
+              className="underline-offset-4 transition hover:text-wine-500 hover:underline"
+            >
+              Terms
+            </Link>
+            <Link
+              href="/#footer"
+              className="underline-offset-4 transition hover:text-wine-500 hover:underline"
+            >
+              Contact
+            </Link>
           </nav>
+
+          <Link
+            href="/"
+            aria-label="Bloom Chat Home"
+            className="flex items-center gap-2 text-wine-600 transition hover:scale-105"
+          >
+            <BrandGlyph className="h-7 w-7" />
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <WaitlistButton size="sm" variant="solid" />
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-wine-200 bg-wine-50 text-ink md:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Hamburger Sheet (wine-50 background) */}
+      {mobileOpen ? (
+        <div
+          className="fixed inset-0 z-[90] flex justify-end bg-[#1A0710]/50 backdrop-blur-xs md:hidden"
+          onClick={() => setMobileOpen(false)}
+        >
+          <div
+            className="flex h-full w-72 flex-col justify-between bg-wine-50 p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2 font-bold text-wine-600">
+                  <BrandGlyph className="h-6 w-6" />
+                  Bloom Chat
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-wine-200 bg-white text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <nav className="mt-8 flex flex-col gap-3 text-base font-medium text-ink">
+                <Link
+                  href="/"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3 py-2 transition hover:bg-wine-100 hover:text-wine-600"
+                >
+                  Home
+                </Link>
+                <Link
+                  href="/privacy"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3 py-2 transition hover:bg-wine-100 hover:text-wine-600"
+                >
+                  Privacy Policy
+                </Link>
+                <Link
+                  href="/terms"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3 py-2 transition hover:bg-wine-100 hover:text-wine-600"
+                >
+                  Terms of Service
+                </Link>
+                <Link
+                  href="/#footer"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3 py-2 transition hover:bg-wine-100 hover:text-wine-600"
+                >
+                  Contact
+                </Link>
+              </nav>
+            </div>
+            <WaitlistButton size="md" variant="solid" className="w-full" />
+          </div>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }

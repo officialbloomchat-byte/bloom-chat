@@ -18,8 +18,13 @@ export function SmoothScrollProvider({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReduced) {
+    const sortAndRefresh = () => {
+      ScrollTrigger.sort();
       ScrollTrigger.refresh();
+    };
+
+    if (prefersReduced) {
+      sortAndRefresh();
       return;
     }
 
@@ -37,13 +42,12 @@ export function SmoothScrollProvider({
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    const handleLoad = () => ScrollTrigger.refresh();
-    window.addEventListener("load", handleLoad);
-    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 300);
+    window.addEventListener("load", sortAndRefresh);
+    const refreshTimer = window.setTimeout(sortAndRefresh, 350);
 
     return () => {
       window.clearTimeout(refreshTimer);
-      window.removeEventListener("load", handleLoad);
+      window.removeEventListener("load", sortAndRefresh);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
