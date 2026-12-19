@@ -13,10 +13,6 @@ export const siteConfig = {
   legalEntity: "Bloom Chat Technologies Pvt. Ltd.",
   copyrightNotice:
     "© 2026 Bloom Chat Technologies Pvt. Ltd. All Rights Reserved.",
-  engineering: {
-    lead: "Amit Sharma",
-    contributor: "Shivam Rajput",
-  },
   address: {
     line1: "Suite 408, Merlot Tower, Horizon Business Park",
     line2: "Cyber Hub Road, DLF Phase 2",

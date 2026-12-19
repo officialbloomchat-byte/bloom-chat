@@ -76,8 +76,8 @@ export function VerificationShowcase() {
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
-            end: "+=1400",
-            scrub: 1.25,
+            end: "+=760",
+            scrub: 0.45,
             pin: true,
             anticipatePin: 1,
           },
@@ -340,8 +340,8 @@ export function VerificationShowcase() {
             to join
           </h2>
           <p ref={subRef} className="mt-4 text-sm leading-relaxed text-body">
-            Live liveness checks and encrypted face-matching keep every profile
-            authentic before entering the feed.
+            State of art face recognition technology to verify profiles and
+            photos
           </p>
         </div>
       </div>
@@ -354,8 +354,7 @@ export function VerificationShowcase() {
           profiles are allowed to join
         </h2>
         <p className="mt-3 text-sm text-body">
-          Live liveness checks and encrypted face-matching keep every profile
-          authentic before entering the feed.
+          State of art face recognition technology to verify profiles and photos
         </p>
 
         <div className="relative mt-6 aspect-square max-w-[420px] overflow-hidden rounded-[24px] shadow-lg">

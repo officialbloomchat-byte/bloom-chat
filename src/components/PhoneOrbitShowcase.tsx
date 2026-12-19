@@ -11,20 +11,49 @@ import {
   Layers,
   MapPin,
   MessageCircle,
-  Sparkles,
-  Star,
   User,
+  X,
   Zap,
 } from "lucide-react";
 import { BloomLogo } from "@/components/BloomLogo";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const DECK_PROFILES = [
+  {
+    name: "Naina",
+    age: 26,
+    role: "Visual Stylist · Bandra West",
+    distance: "2 km away",
+    matchScore: "96%",
+    tags: ["Indie Coffee", "Art Shows", "Vinyl"],
+    image: "/images/phone-portrait.jpg",
+  },
+  {
+    name: "Sana",
+    age: 24,
+    role: "Product Designer · Indiranagar",
+    distance: "1.4 km away",
+    matchScore: "94%",
+    tags: ["Bookstores", "Sunset Runs", "Jazz"],
+    image: "/images/moment-split.jpg",
+  },
+  {
+    name: "Diya",
+    age: 25,
+    role: "Photographer · Colaba",
+    distance: "3.1 km away",
+    matchScore: "92%",
+    tags: ["Night Markets", "Film", "Espresso"],
+    image: "/images/moment-market.jpg",
+  },
+];
+
 const FLIP_CHIPS = [
   {
     front: {
       title: "Sana, 24",
-      subtitle: "96% vibe · 2 shared spots",
+      subtitle: "2 shared spots · Indiranagar",
       tag: "Art & Coffee",
       image: "/images/moment-split.jpg",
     },
@@ -34,31 +63,27 @@ const FLIP_CHIPS = [
       image: "/images/moment-beach.jpg",
     },
     pos: "lg:left-2 xl:left-4 lg:top-10",
-    anim: "animate-float-slow",
-    fromX: -48,
-    delay: 0,
+    fromX: -32,
   },
   {
     front: {
       title: "Vikram, 29",
-      subtitle: "91% vibe · 4 shared spots",
+      subtitle: "4 shared spots · Koregaon",
       tag: "Weekend Treks",
       image: "/images/moment-steps.jpg",
     },
     back: {
       title: "Heritage Steps Cafe",
-      subtitle: "Trending hangout spot",
+      subtitle: "Popular Saturday meetup",
       image: "/images/moment-steps.jpg",
     },
-    pos: "lg:left-0 xl:left-2 lg:bottom-14",
-    anim: "animate-float-reverse",
-    fromX: -56,
-    delay: 0.05,
+    pos: "lg:left-0 xl:left-2 lg:bottom-12",
+    fromX: -38,
   },
   {
     front: {
       title: "Diya, 25",
-      subtitle: "94% vibe · 2 shared spots",
+      subtitle: "2 shared spots · Colaba",
       tag: "Night Markets",
       image: "/images/moment-market.jpg",
     },
@@ -68,14 +93,12 @@ const FLIP_CHIPS = [
       image: "/images/moment-market.jpg",
     },
     pos: "lg:right-2 xl:right-4 lg:top-12",
-    anim: "animate-float-reverse",
-    fromX: 48,
-    delay: 0.03,
+    fromX: 32,
   },
   {
     front: {
       title: "Ishaan, 30",
-      subtitle: "89% vibe · 3 shared spots",
+      subtitle: "3 shared spots · Jaipur",
       tag: "Rooftop Jazz",
       image: "/images/moment-beach.jpg",
     },
@@ -84,10 +107,8 @@ const FLIP_CHIPS = [
       subtitle: "2 shared favorites",
       image: "/images/moment-split.jpg",
     },
-    pos: "lg:right-0 xl:right-2 lg:bottom-12",
-    anim: "animate-float-slow",
-    fromX: 56,
-    delay: 0.08,
+    pos: "lg:right-0 xl:right-2 lg:bottom-10",
+    fromX: 38,
   },
 ];
 
@@ -95,20 +116,23 @@ export function PhoneOrbitShowcase() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const phoneRef = useRef<HTMLDivElement | null>(null);
+  const cardStageRef = useRef<HTMLDivElement | null>(null);
   const screenARef = useRef<HTMLDivElement | null>(null);
   const screenBRef = useRef<HTMLDivElement | null>(null);
-  const orbitRingRef = useRef<HTMLDivElement | null>(null);
   const chipWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
   const frontFaceRefs = useRef<(HTMLDivElement | null)[]>([]);
   const backFaceRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [activeMode, setActiveMode] = useState<"discover" | "places">("discover");
-  const [sparkActive, setSparkActive] = useState(false);
-  const [likedNaina, setLikedNaina] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [reactionLabel, setReactionLabel] = useState<string | null>(null);
+  const [selectedChip, setSelectedChip] = useState<number | null>(null);
   const manualOverrideRef = useRef(false);
+  const lastScrollModeRef = useRef<"discover" | "places">("discover");
 
-  // Sync interactive pill toggle with the two phone screens smoothly
+  const currentCard = DECK_PROFILES[deckIndex % DECK_PROFILES.length];
+
+  // Smooth interactive tab transition
   useEffect(() => {
     if (!manualOverrideRef.current || !screenARef.current || !screenBRef.current) return;
     const toPlaces = activeMode === "places";
@@ -116,15 +140,15 @@ export function PhoneOrbitShowcase() {
     gsap.to(screenARef.current, {
       xPercent: toPlaces ? -100 : 0,
       opacity: toPlaces ? 0 : 1,
-      duration: 0.55,
-      ease: "expo.inOut",
+      duration: 0.42,
+      ease: "power3.out",
       force3D: true,
     });
     gsap.to(screenBRef.current, {
       xPercent: toPlaces ? 0 : 100,
       opacity: toPlaces ? 1 : 0,
-      duration: 0.55,
-      ease: "expo.inOut",
+      duration: 0.42,
+      ease: "power3.out",
       force3D: true,
     });
 
@@ -132,11 +156,11 @@ export function PhoneOrbitShowcase() {
       const back = backFaceRefs.current[idx];
       if (!front || !back) return;
       if (toPlaces) {
-        gsap.to(front, { rotateY: 90, opacity: 0, duration: 0.24, delay: idx * 0.04, ease: "power2.in" });
-        gsap.to(back, { rotateY: 0, opacity: 1, duration: 0.28, delay: 0.22 + idx * 0.04, ease: "power2.out" });
+        gsap.to(front, { rotateY: 90, opacity: 0, duration: 0.18, delay: idx * 0.03, ease: "power2.in" });
+        gsap.to(back, { rotateY: 0, opacity: 1, duration: 0.22, delay: 0.16 + idx * 0.03, ease: "power2.out" });
       } else {
-        gsap.to(back, { rotateY: -90, opacity: 0, duration: 0.22, delay: idx * 0.03, ease: "power2.in" });
-        gsap.to(front, { rotateY: 0, opacity: 1, duration: 0.28, delay: 0.2 + idx * 0.03, ease: "power2.out" });
+        gsap.to(back, { rotateY: -90, opacity: 0, duration: 0.18, delay: idx * 0.02, ease: "power2.in" });
+        gsap.to(front, { rotateY: 0, opacity: 1, duration: 0.22, delay: 0.15 + idx * 0.02, ease: "power2.out" });
       }
     });
   }, [activeMode]);
@@ -158,39 +182,31 @@ export function PhoneOrbitShowcase() {
           if (back) gsap.set(back, { rotateY: -90, opacity: 0 });
         });
 
-        // Subtle continuous rotation of the ambient dashed orbital track
-        if (orbitRingRef.current) {
-          gsap.to(orbitRingRef.current, {
-            rotation: 360,
-            duration: 42,
-            repeat: -1,
-            ease: "none",
-            force3D: true,
-          });
-        }
-
+        // Fast, zero-lag scroll choreography (short 480px pin + 0.35s responsive scrub)
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
-            end: "+=1150",
-            scrub: 1.15,
+            end: "+=480",
+            scrub: 0.35,
             pin: true,
             anticipatePin: 1,
             onUpdate: (self) => {
-              if (!manualOverrideRef.current) {
-                setActiveMode(self.progress > 0.42 ? "places" : "discover");
+              if (manualOverrideRef.current) return;
+              const nextMode = self.progress > 0.48 ? "places" : "discover";
+              if (nextMode !== lastScrollModeRef.current) {
+                lastScrollModeRef.current = nextMode;
+                setActiveMode(nextMode);
               }
             },
           },
         });
 
-        // Gentle entrance lift on phone and orbital chips (never clipped or hidden off-edge)
         if (phoneRef.current) {
           tl.fromTo(
             phoneRef.current,
-            { y: 42, scale: 0.96 },
-            { y: 0, scale: 1, duration: 0.28, ease: "power3.out", force3D: true },
+            { y: 18, scale: 0.985 },
+            { y: 0, scale: 1, duration: 0.25, ease: "power2.out", force3D: true },
             0
           );
         }
@@ -200,46 +216,38 @@ export function PhoneOrbitShowcase() {
           const cfg = FLIP_CHIPS[idx];
           tl.fromTo(
             chip,
-            { x: cfg?.fromX ?? 0, y: 18, opacity: 0.4, scale: 0.92 },
-            { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.28, ease: "power3.out", force3D: true },
-            cfg?.delay ?? 0
+            { x: cfg?.fromX ?? 0, y: 10, opacity: 0.85 },
+            { x: 0, y: 0, opacity: 1, duration: 0.28, ease: "power2.out", force3D: true },
+            0
           );
         });
 
-        // Mid-scroll transition: slide Screen A -> Screen B and 3D-flip all 4 chips
         if (screenARef.current && screenBRef.current) {
           tl.to(
             screenARef.current,
-            { xPercent: -100, opacity: 0, duration: 0.26, ease: "power2.inOut", force3D: true },
-            0.38
+            { xPercent: -100, opacity: 0, duration: 0.32, ease: "power2.inOut", force3D: true },
+            0.35
           ).to(
             screenBRef.current,
-            { xPercent: 0, opacity: 1, duration: 0.26, ease: "power2.inOut", force3D: true },
-            0.38
+            { xPercent: 0, opacity: 1, duration: 0.32, ease: "power2.inOut", force3D: true },
+            0.35
           );
         }
 
         frontFaceRefs.current.forEach((front, idx) => {
           const back = backFaceRefs.current[idx];
           if (!front || !back) return;
-          const start = 0.36 + idx * 0.03;
+          const start = 0.34 + idx * 0.03;
           tl.to(
             front,
-            { rotateY: 90, opacity: 0, duration: 0.12, ease: "power2.in" },
+            { rotateY: 90, opacity: 0, duration: 0.14, ease: "power2.in" },
             start
           ).to(
             back,
-            { rotateY: 0, opacity: 1, duration: 0.14, ease: "power2.out" },
-            start + 0.12
+            { rotateY: 0, opacity: 1, duration: 0.16, ease: "power2.out" },
+            start + 0.14
           );
         });
-
-        // Soft settle at end of pin
-        tl.to(
-          stageRef.current,
-          { scale: 0.96, opacity: 0.9, duration: 0.18, ease: "power1.inOut", force3D: true },
-          0.82
-        );
       }, sectionRef);
 
       return () => ctx.revert();
@@ -253,51 +261,68 @@ export function PhoneOrbitShowcase() {
     setActiveMode(mode);
   }
 
-  function triggerQuickReaction(kind: "spark" | "like") {
-    if (kind === "like") setLikedNaina((prev) => !prev);
-    setSparkActive(true);
-    window.setTimeout(() => setSparkActive(false), 750);
-  }
+  function handleSwipeAction(action: "pass" | "spark" | "like") {
+    if (!cardStageRef.current) {
+      setDeckIndex((prev) => (prev + 1) % DECK_PROFILES.length);
+      return;
+    }
+    const label =
+      action === "like"
+        ? `Liked ${currentCard.name}`
+        : action === "spark"
+        ? `Sparked ${currentCard.name}`
+        : null;
+    if (label) {
+      setReactionLabel(label);
+      window.setTimeout(() => setReactionLabel(null), 850);
+    }
 
-  function handleStageMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -ny * 7, ry: nx * 9 });
+    const dir = action === "pass" ? -1 : 1;
+    gsap.to(cardStageRef.current, {
+      x: dir * 130,
+      rotate: dir * 9,
+      opacity: 0,
+      duration: 0.22,
+      ease: "power2.in",
+      force3D: true,
+      onComplete: () => {
+        setDeckIndex((prev) => (prev + 1) % DECK_PROFILES.length);
+        if (!cardStageRef.current) return;
+        gsap.fromTo(
+          cardStageRef.current,
+          { x: -dir * 40, rotate: 0, scale: 0.94, opacity: 0 },
+          { x: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.28, ease: "power3.out", force3D: true }
+        );
+      },
+    });
   }
 
   return (
     <section
       ref={sectionRef}
       id="experience"
-      onMouseMove={handleStageMouseMove}
-      onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-      className="relative flex min-h-screen items-center overflow-hidden bg-gradient-to-b from-white via-[#FFF9FA] to-white py-10 sm:py-12"
+      className="relative flex min-h-screen items-center overflow-hidden bg-white py-8 sm:py-10"
     >
       <div
         ref={stageRef}
-        className="mx-auto flex w-full max-w-[1160px] flex-col items-center px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex w-full max-w-[1140px] flex-col items-center px-4 sm:px-6 lg:px-8"
       >
-        {/* Crisp Editorial Header + Interactive Switcher */}
+        {/* Developer-crafted clean editorial header */}
         <div className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-wine-200/80 bg-wine-50 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-wine-600 shadow-xs">
-            <Sparkles className="h-3 w-3 text-wine-500" />
-            Lifestyle Orbit
-          </span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-wine-200/80 bg-wine-50 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-wine-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-wine-500" />
+            Live Feed Preview
+          </div>
           <h2 className="mt-2.5 text-2xl font-bold tracking-[-0.025em] text-ink sm:text-[34px]">
-            Personalized feed around{" "}
-            <span className="bg-gradient-to-r from-[#A02A4F] via-[#8B1E41] to-[#C04A6E] bg-clip-text text-transparent">
-              real chemistry
-            </span>
+            Swipe less. Meet around real plans.
           </h2>
-          <p className="mt-1.5 max-w-lg text-xs text-body sm:text-sm">
-            Discover matches who share your favorite coffee spots, playlists, and weekend energy.
+          <p className="mt-1.5 max-w-md text-xs text-body sm:text-sm">
+            Try the interactive deck inside the phone or toggle between profiles and shared neighborhood hangouts.
           </p>
 
-          {/* Interactive Mode Switcher Pill */}
+          {/* Interactive Switcher Pill */}
           <div
-            className="mt-4 inline-flex items-center gap-1 rounded-full border border-wine-200/70 bg-white p-1 shadow-sm"
+            className="mt-4 inline-flex items-center gap-1 rounded-full border border-wine-200/75 bg-wine-50/70 p-1"
             role="tablist"
             aria-label="Preview mode"
           >
@@ -306,147 +331,154 @@ export function PhoneOrbitShowcase() {
               role="tab"
               aria-selected={activeMode === "discover"}
               onClick={() => switchTab("discover")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                 activeMode === "discover"
-                  ? "bg-wine-600 text-white shadow-sm"
+                  ? "bg-wine-600 text-white shadow-xs"
                   : "text-body hover:text-wine-600"
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
-              Discover Feed
+              Profiles Deck
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={activeMode === "places"}
               onClick={() => switchTab("places")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                 activeMode === "places"
-                  ? "bg-wine-600 text-white shadow-sm"
+                  ? "bg-wine-600 text-white shadow-xs"
                   : "text-body hover:text-wine-600"
               }`}
             >
               <Compass className="h-3.5 w-3.5" />
-              Shared Places
+              Shared Hangouts
             </button>
           </div>
         </div>
 
-        {/* Orbital Stage — Sized cleanly so entire stage + 4 cards fit inside 1 viewport */}
-        <div className="relative mt-6 flex w-full max-w-[1060px] items-center justify-center py-4">
-          {/* Glowing Layered Backdrop + Rotating Orbital Ring */}
+        {/* Clean Architectural Stage — Zero heavy blur filters for 60fps scroll */}
+        <div className="relative mt-5 flex w-full max-w-[1040px] items-center justify-center py-4">
+          {/* Lightweight CSS Gradient + Architectural Grid Dots Backdrop */}
           <div
-            className="pointer-events-none absolute inset-y-2 mx-auto w-[92%] max-w-[600px] overflow-hidden rounded-[36px] border border-wine-200/60 bg-gradient-to-br from-[#FDF2F5] via-[#F9E8EE] to-[#F6DCE5] shadow-[0_30px_90px_rgba(139,30,65,0.09)]"
+            className="pointer-events-none absolute inset-y-2 mx-auto w-[92%] max-w-[590px] overflow-hidden rounded-[34px] border border-wine-200/70"
+            style={{
+              background:
+                "radial-gradient(circle at 20% 20%, #FBF1F4 0%, #F6E2E8 60%, #F1D4DE 100%)",
+              boxShadow: "0 24px 64px rgba(139, 30, 65, 0.08)",
+            }}
             aria-hidden="true"
           >
-            {/* Soft Radial Glows */}
-            <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-[#C04A6E]/15 blur-3xl" />
-            <div className="absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#8B1E41]/12 blur-3xl" />
-            <div className="absolute inset-5 rounded-[28px] border border-white/70 bg-white/45 backdrop-blur-xs" />
-
-            {/* Rotating Orbit Ring + Orbiting Accent Dots */}
+            {/* Subtle dot pattern */}
             <div
-              ref={orbitRingRef}
-              className="will-change-transform absolute left-1/2 top-1/2 h-[430px] w-[430px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-wine-300/65"
-            >
-              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-wine-500 shadow-[0_0_12px_rgba(160,42,79,0.65)]" />
-              <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#F2B84B] shadow-[0_0_10px_rgba(242,184,75,0.75)]" />
-              <span className="absolute left-[-5px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#43A982]" />
-            </div>
-
-            {/* Inner Pulsing Radar Ring */}
-            <div className="absolute left-1/2 top-1/2 h-[330px] w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-wine-300/35" />
+              className="absolute inset-0 opacity-35"
+              style={{
+                backgroundImage:
+                  "radial-gradient(#C04A6E 0.85px, transparent 0.85px)",
+                backgroundSize: "20px 20px",
+              }}
+            />
+            <div className="absolute inset-5 rounded-[26px] border border-white/80 bg-white/55" />
           </div>
 
-          {/* 4 Orbital Flipping Chips — Positioned cleanly inside stage bounds */}
-          {FLIP_CHIPS.map((chip, idx) => (
-            <div
-              key={chip.front.title}
-              ref={(el) => {
-                chipWrapRefs.current[idx] = el;
-              }}
-              className={`${chip.pos} ${chip.anim} absolute z-20 hidden lg:block`}
-              style={{ perspective: "900px", transformStyle: "preserve-3d" }}
-            >
+          {/* 4 Interactive Side Cards */}
+          {FLIP_CHIPS.map((chip, idx) => {
+            const isSelected = selectedChip === idx;
+            return (
               <div
-                className="relative flex items-center justify-center transition-transform duration-300 ease-out hover:scale-105"
-                style={{ transformStyle: "preserve-3d" }}
+                key={chip.front.title}
+                ref={(el) => {
+                  chipWrapRefs.current[idx] = el;
+                }}
+                className={`${chip.pos} absolute z-20 hidden lg:block`}
+                style={{ perspective: "900px", transformStyle: "preserve-3d" }}
               >
-                {/* Front Face: Match Card Chip */}
-                <div
-                  ref={(el) => {
-                    frontFaceRefs.current[idx] = el;
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedChip(idx);
+                    if (activeMode === "discover") {
+                      setDeckIndex(idx % DECK_PROFILES.length);
+                    }
                   }}
-                  style={{ backfaceVisibility: "hidden" }}
-                  className="will-change-transform flex items-center gap-3 rounded-2xl border border-wine-200/80 bg-white/95 px-3.5 py-2.5 shadow-[0_18px_45px_rgba(58,12,27,0.1)] backdrop-blur-md"
+                  className="relative flex cursor-pointer items-center justify-center text-left transition-transform duration-200 ease-out hover:-translate-y-1 hover:scale-[1.03]"
+                  style={{ transformStyle: "preserve-3d" }}
                 >
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-wine-200">
-                    <Image
-                      src={chip.front.image}
-                      alt={chip.front.title}
-                      fill
-                      sizes="44px"
-                      className="object-cover"
-                    />
-                    <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#2F9F7D]" />
-                  </div>
-                  <div className="pr-1 leading-tight">
-                    <div className="flex items-center gap-1">
-                      <p className="whitespace-nowrap text-[13px] font-bold text-ink">
-                        {chip.front.title}
-                      </p>
-                      <BadgeCheck className="h-3.5 w-3.5 fill-[#3B82F6] text-white" />
+                  {/* Front Face: User Card */}
+                  <div
+                    ref={(el) => {
+                      frontFaceRefs.current[idx] = el;
+                    }}
+                    style={{ backfaceVisibility: "hidden" }}
+                    className={`will-change-transform flex items-center gap-3 rounded-2xl border bg-white px-3.5 py-2.5 shadow-[0_14px_34px_rgba(27,18,24,0.08)] transition-colors ${
+                      isSelected ? "border-wine-500 ring-2 ring-wine-200" : "border-wine-200/80"
+                    }`}
+                  >
+                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-wine-100">
+                      <Image
+                        src={chip.front.image}
+                        alt={chip.front.title}
+                        fill
+                        sizes="40px"
+                        className="object-cover"
+                      />
+                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#2F9F7D]" />
                     </div>
-                    <p className="mt-0.5 whitespace-nowrap text-[11px] font-semibold text-wine-500">
-                      {chip.front.subtitle}
-                    </p>
-                    <span className="mt-1 inline-block rounded-full bg-wine-50 px-2 py-0.5 text-[9.5px] font-semibold text-wine-600">
-                      {chip.front.tag}
-                    </span>
+                    <div className="pr-1 leading-tight">
+                      <div className="flex items-center gap-1">
+                        <p className="whitespace-nowrap text-[13px] font-bold text-ink">
+                          {chip.front.title}
+                        </p>
+                        <BadgeCheck className="h-3.5 w-3.5 fill-[#3B82F6] text-white" />
+                      </div>
+                      <p className="mt-0.5 whitespace-nowrap text-[10.5px] font-semibold text-wine-500">
+                        {chip.front.subtitle}
+                      </p>
+                      <span className="mt-1 inline-block rounded-full bg-wine-50 px-2 py-0.5 text-[9.5px] font-semibold text-wine-600">
+                        {chip.front.tag}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                {/* Back Face: Shared Place Card */}
-                <div
-                  ref={(el) => {
-                    backFaceRefs.current[idx] = el;
-                  }}
-                  className="will-change-transform absolute overflow-hidden rounded-2xl border border-wine-200/80 bg-white/95 p-2 shadow-[0_20px_50px_rgba(58,12,27,0.14)] backdrop-blur-md"
-                  style={{ width: "194px", backfaceVisibility: "hidden" }}
-                >
-                  <div className="relative h-20 w-full overflow-hidden rounded-xl">
-                    <Image
-                      src={chip.back.image}
-                      alt={chip.back.title}
-                      fill
-                      sizes="194px"
-                      className="object-cover"
-                    />
-                    <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[9px] font-semibold text-white backdrop-blur-sm">
-                      <MapPin className="h-2.5 w-2.5 text-[#F6E2E8]" />
-                      Hangout
-                    </span>
+                  {/* Back Face: Place Card */}
+                  <div
+                    ref={(el) => {
+                      backFaceRefs.current[idx] = el;
+                    }}
+                    className="will-change-transform absolute overflow-hidden rounded-2xl border border-wine-200/80 bg-white p-2 shadow-[0_16px_38px_rgba(27,18,24,0.12)]"
+                    style={{ width: "190px", backfaceVisibility: "hidden" }}
+                  >
+                    <div className="relative h-20 w-full overflow-hidden rounded-xl">
+                      <Image
+                        src={chip.back.image}
+                        alt={chip.back.title}
+                        fill
+                        sizes="190px"
+                        className="object-cover"
+                      />
+                      <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-semibold text-white">
+                        <MapPin className="h-2.5 w-2.5 text-[#F6E2E8]" />
+                        Hangout
+                      </span>
+                    </div>
+                    <div className="px-1 pt-2 leading-tight">
+                      <p className="truncate text-xs font-bold text-ink">
+                        {chip.back.title}
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-medium text-wine-500">
+                        {chip.back.subtitle}
+                      </p>
+                    </div>
                   </div>
-                  <div className="px-1 pt-2 leading-tight">
-                    <p className="truncate text-xs font-bold text-ink">
-                      {chip.back.title}
-                    </p>
-                    <p className="mt-0.5 text-[10px] font-medium text-wine-500">
-                      {chip.back.subtitle}
-                    </p>
-                  </div>
-                </div>
+                </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
-          {/* Center White iPhone Mockup with Subtle 3D Mouse Tilt */}
+          {/* Center White iPhone Mockup */}
           <div
             ref={phoneRef}
-            style={{
-              transform: `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-            }}
-            className="will-change-transform relative z-10 flex h-[535px] w-[274px] flex-col justify-between rounded-[38px] border-[7px] border-[#1B1218] bg-white p-2.5 shadow-[0_28px_75px_rgba(58,12,27,0.22)] transition-transform duration-300 ease-out"
+            className="will-change-transform relative z-10 flex h-[535px] w-[274px] flex-col justify-between rounded-[38px] border-[7px] border-[#1B1218] bg-white p-2.5 shadow-[0_24px_64px_rgba(27,18,24,0.18)]"
           >
             <div>
               <div className="flex items-center justify-between px-3 text-[10.5px] font-semibold text-ink">
@@ -459,8 +491,8 @@ export function PhoneOrbitShowcase() {
                 <button
                   type="button"
                   onClick={() => switchTab("discover")}
-                  aria-label="Discover screen"
-                  className={`inline-flex h-6 w-8 items-center justify-center rounded-full transition-colors duration-300 ${
+                  aria-label="Profiles deck screen"
+                  className={`inline-flex h-6 w-8 items-center justify-center rounded-full transition-colors duration-200 ${
                     activeMode === "discover"
                       ? "bg-wine-100 text-wine-600"
                       : "text-body hover:text-wine-600"
@@ -471,8 +503,8 @@ export function PhoneOrbitShowcase() {
                 <button
                   type="button"
                   onClick={() => switchTab("places")}
-                  aria-label="Shared places screen"
-                  className={`inline-flex h-6 w-8 items-center justify-center rounded-full transition-colors duration-300 ${
+                  aria-label="Shared hangouts screen"
+                  className={`inline-flex h-6 w-8 items-center justify-center rounded-full transition-colors duration-200 ${
                     activeMode === "places"
                       ? "bg-wine-100 text-wine-600"
                       : "text-body hover:text-wine-600"
@@ -485,85 +517,97 @@ export function PhoneOrbitShowcase() {
 
             {/* Dual-Screen Slide Container */}
             <div className="relative my-2 flex-1 overflow-hidden rounded-[24px] bg-wine-50">
-              {/* SCREEN A: Naina, 26 */}
-              <div ref={screenARef} className="will-change-transform absolute inset-0">
-                <Image
-                  src="/images/phone-portrait.jpg"
-                  alt="Naina 26"
-                  fill
-                  sizes="260px"
-                  className="object-cover"
-                />
+              {/* SCREEN A: Interactive Multi-Card Deck */}
+              <div ref={screenARef} className="will-change-transform absolute inset-0 p-1">
+                {/* Subtle stacked card edge underneath */}
+                <div className="absolute inset-x-3 bottom-1 top-3 rounded-[20px] bg-wine-200/60" />
+
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#1A0710]/90 via-[#1A0710]/15 to-transparent"
-                  aria-hidden="true"
-                />
+                  ref={cardStageRef}
+                  className="will-change-transform relative h-full w-full overflow-hidden rounded-[20px] bg-[#1A0710] shadow-md"
+                >
+                  <Image
+                    src={currentCard.image}
+                    alt={`${currentCard.name}, ${currentCard.age}`}
+                    fill
+                    sizes="250px"
+                    className="object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#1A0710]/92 via-[#1A0710]/15 to-transparent"
+                    aria-hidden="true"
+                  />
 
-                {/* Top Live Match Score Badge */}
-                <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#43A982]" />
-                  96% Lifestyle Match
-                </div>
+                  {/* Top status pill + card counter */}
+                  <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[9.5px] font-bold text-white">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#43A982]" />
+                      {currentCard.matchScore} Match
+                    </span>
+                    <span className="rounded-full bg-black/45 px-2 py-0.5 text-[9px] font-semibold text-white/90">
+                      {(deckIndex % DECK_PROFILES.length) + 1}/{DECK_PROFILES.length}
+                    </span>
+                  </div>
 
-                {/* Sparkle feedback overlay on click */}
-                {sparkActive ? (
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div className="animate-message-pop flex items-center gap-1.5 rounded-full bg-wine-600/90 px-3.5 py-1.5 text-xs font-bold text-white shadow-xl backdrop-blur-md">
-                      <Heart className="h-3.5 w-3.5 fill-current" />
-                      {likedNaina ? "Liked Naina!" : "Spark Sent!"}
+                  {/* Swipe reaction toast */}
+                  {reactionLabel ? (
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <div className="animate-message-pop flex items-center gap-1.5 rounded-full bg-wine-600/95 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg">
+                        <Heart className="h-3.5 w-3.5 fill-current" />
+                        {reactionLabel}
+                      </div>
                     </div>
-                  </div>
-                ) : null}
+                  ) : null}
 
-                {/* Interactive Action Buttons */}
-                <div className="absolute right-2.5 top-[54%] flex -translate-y-1/2 flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => triggerQuickReaction("spark")}
-                    aria-label="Send Spark"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-wine-500 shadow transition hover:scale-110 active:scale-95"
-                  >
-                    <Zap className="h-3.5 w-3.5 fill-current" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => triggerQuickReaction("like")}
-                    aria-label="Like Profile"
-                    className={`flex h-8 w-8 items-center justify-center rounded-full shadow transition hover:scale-110 active:scale-95 ${
-                      likedNaina
-                        ? "bg-wine-500 text-white"
-                        : "bg-white text-wine-500"
-                    }`}
-                  >
-                    <Heart className={`h-3.5 w-3.5 ${likedNaina ? "fill-current" : ""}`} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => switchTab("places")}
-                    aria-label="See shared places"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#2F9BFF] shadow transition hover:scale-110 active:scale-95"
-                  >
-                    <Star className="h-3.5 w-3.5 fill-current" />
-                  </button>
-                </div>
-
-                <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[17px] font-bold">Naina, 26</span>
-                    <BadgeCheck className="h-4 w-4 fill-[#3B82F6] text-white" />
-                  </div>
-                  <p className="text-[10.5px] text-white/85">
-                    Visual Stylist · 2 km away
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {["Bandra West", "Art", "Coffee"].map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-white/25 bg-white/15 px-2 py-0.5 text-[9px] font-semibold text-white backdrop-blur-xs"
-                      >
-                        {tag}
+                  {/* Profile Info + Real Swipe Buttons */}
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[17px] font-bold">
+                        {currentCard.name}, {currentCard.age}
                       </span>
-                    ))}
+                      <BadgeCheck className="h-4 w-4 fill-[#3B82F6] text-white" />
+                    </div>
+                    <p className="text-[10px] text-white/85">
+                      {currentCard.role} · {currentCard.distance}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {currentCard.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-white/20 bg-white/15 px-2 py-0.5 text-[8.5px] font-semibold text-white"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Interactive Swipe Controls */}
+                    <div className="mt-3 flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleSwipeAction("pass")}
+                        aria-label="Pass profile"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white transition hover:scale-110 active:scale-95"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSwipeAction("spark")}
+                        aria-label="Send spark"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-wine-600 shadow transition hover:scale-110 active:scale-95"
+                      >
+                        <Zap className="h-4 w-4 fill-current" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSwipeAction("like")}
+                        aria-label="Like profile"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-wine-500 text-white shadow transition hover:scale-110 active:scale-95"
+                      >
+                        <Heart className="h-4 w-4 fill-current" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -574,9 +618,9 @@ export function PhoneOrbitShowcase() {
                 className="will-change-transform absolute inset-0 flex flex-col gap-2 bg-white p-3"
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-ink">Trending Places</p>
+                  <p className="text-xs font-bold text-ink">Shared Hangouts</p>
                   <span className="rounded-full bg-wine-50 px-2 py-0.5 text-[9px] font-bold text-wine-600">
-                    Live Nearby
+                    Mumbai · Live
                   </span>
                 </div>
 
@@ -604,7 +648,7 @@ export function PhoneOrbitShowcase() {
                   </div>
                 </div>
 
-                <p className="text-[11px] font-bold text-ink">Nearby Users</p>
+                <p className="text-[11px] font-bold text-ink">Nearby Members</p>
                 <div className="grid flex-1 grid-cols-2 gap-2 overflow-hidden">
                   <div className="relative overflow-hidden rounded-xl">
                     <Image

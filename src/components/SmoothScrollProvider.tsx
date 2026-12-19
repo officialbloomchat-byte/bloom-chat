@@ -32,10 +32,10 @@ export function SmoothScrollProvider({
     }
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.14,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.15,
+      wheelMultiplier: 1.25,
+      touchMultiplier: 1.3,
     });
 
     lenis.on("scroll", ScrollTrigger.update);

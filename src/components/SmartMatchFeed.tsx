@@ -55,8 +55,8 @@ export function SmartMatchFeed() {
           scrollTrigger: {
             trigger: pinWrapRef.current,
             start: "top top",
-            end: "+=850",
-            scrub: 1.2,
+            end: "+=560",
+            scrub: 0.45,
             pin: true,
             anticipatePin: 1,
           },
@@ -136,9 +136,10 @@ export function SmartMatchFeed() {
             Smart Match Feed
           </h2>
           <p className="mt-3 text-[14px] leading-relaxed text-body">
-            Matched around shared routines, favorite spots, and real
-            interests, going beyond surface photos so conversations start
-            naturally.
+            Personalized feed based on your lifestyle &amp; preferences. The more
+            you use Bloom Chat, the smarter it gets! Matching people based on
+            just looks is now a thing of the past! Bloom Chat matches people
+            with similar lifestyles.
           </p>
         </div>
 

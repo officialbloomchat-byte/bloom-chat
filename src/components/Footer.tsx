@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, Code2, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { BloomLogo } from "@/components/BloomLogo";
 import { StoreButtons } from "@/components/StoreButtons";
 import { WaitlistButton } from "@/components/WaitlistButton";
@@ -71,7 +71,7 @@ export function Footer() {
                 </span>
               </Link>
               <p className="max-w-md text-sm text-white/65">
-                Real chemistry starts with genuine conversation. Verified 18+
+                Real chemistry starts with genuine conversation—verified 18+
                 adult connections across text, audio, and video.
               </p>
             </div>
@@ -237,24 +237,9 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Bottom Copyright & Engineering Credits Row */}
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row">
+          {/* Bottom Copyright Row */}
+          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row">
             <p>{siteConfig.copyrightNotice}</p>
-            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[11px] text-white/75">
-              <Code2 className="h-3.5 w-3.5 text-wine-300" />
-              <span>
-                Architected &amp; built by{" "}
-                <strong className="font-semibold text-white">
-                  {siteConfig.engineering.lead}
-                </strong>
-              </span>
-              <span className="text-white/35" aria-hidden="true">
-                ·
-              </span>
-              <span className="text-white/60">
-                Contributions by {siteConfig.engineering.contributor}
-              </span>
-            </div>
             <div className="flex items-center gap-4">
               <Link href="/privacy" className="transition hover:text-white">
                 Privacy Policy
