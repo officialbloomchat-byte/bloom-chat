@@ -8,10 +8,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    default: `${siteConfig.name} | ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  authors: [{ name: "Amit Sharma" }, { name: "Shivam Rajput" }],
+  creator: "Amit Sharma",
   icons: {
     icon: "/images/bloom-icon.png",
     apple: "/images/bloom-icon.png",
