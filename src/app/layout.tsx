@@ -12,6 +12,9 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  verification: {
+    google: "4KQbFOe3WW3oQfD__BIg6wMnCMK7kJQsVa2f-RtTf00",
+  },
   icons: {
     icon: "/images/bloom-icon.png",
     apple: "/images/bloom-icon.png",
