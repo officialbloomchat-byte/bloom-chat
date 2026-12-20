@@ -260,10 +260,10 @@ export function HeroShowcase() {
             ref={headlineRef}
             className="text-[40px] font-bold leading-[1.03] tracking-[-0.02em] text-white sm:text-[64px]"
           >
-            <span className="hero-word inline-block">Match</span>{" "}
-            <span className="hero-word inline-block">your</span>
+            <span className="hero-word inline-block">Meet</span>{" "}
+            <span className="hero-word inline-block">new</span>
             <br />
-            <span className="hero-word inline-block">lifestyle</span>
+            <span className="hero-word inline-block">people</span>
           </h1>
         </div>
 

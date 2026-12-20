@@ -33,9 +33,8 @@ export function Navbar() {
       {/* Hero Top Bar (Visible at top of Hero on /) */}
       {isHome ? (
         <header
-          className={`transform-gpu will-change-opacity absolute inset-x-0 top-6 z-40 mx-auto max-w-[1360px] px-8 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:top-8 sm:px-12 ${
-            scrolled ? "pointer-events-none opacity-0" : "opacity-100"
-          }`}
+          className={`transform-gpu will-change-opacity absolute inset-x-0 top-6 z-40 mx-auto max-w-[1360px] px-8 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:top-8 sm:px-12 ${scrolled ? "pointer-events-none opacity-0" : "opacity-100"
+            }`}
         >
           <div className="flex items-center justify-between">
             <nav
@@ -78,9 +77,8 @@ export function Navbar() {
 
       {/* Scrolled / Subpage Fixed White Header */}
       <header
-        className={`transform-gpu will-change-transform fixed inset-x-0 top-0 z-50 border-b border-wine-100 bg-white/92 backdrop-blur-md transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          showFloatingWhiteBar ? "translate-y-0" : "-translate-y-full"
-        }`}
+        className={`transform-gpu will-change-transform fixed inset-x-0 top-0 z-50 border-b border-wine-100 bg-white/92 backdrop-blur-md transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showFloatingWhiteBar ? "translate-y-0" : "-translate-y-full"
+          }`}
       >
         <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <nav

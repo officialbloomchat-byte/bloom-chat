@@ -9,6 +9,7 @@ import { BloomLogo } from "@/components/BloomLogo";
 import { StoreButtons } from "@/components/StoreButtons";
 import { WaitlistButton } from "@/components/WaitlistButton";
 import { siteConfig } from "@/config/site";
+import { experiences } from "@/data/experiences";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -93,6 +94,9 @@ export function Footer() {
                 About
               </h3>
               <ul className="mt-4 space-y-3 text-sm">
+                {experiences.map((item) => (
+                  <li key={item.path}><Link href={item.path} className="text-white/75 transition hover:text-white">{item.label}</Link></li>
+                ))}
                 <li>
                   <Link
                     href="/#home"
@@ -155,10 +159,10 @@ export function Footer() {
                 </li>
                 <li>
                   <Link
-                    href="/api/health"
+                    href="/creators"
                     className="text-white/75 underline-offset-4 transition hover:text-white hover:underline hover:decoration-wine-400"
                   >
-                    API Health
+                    Creator Programme
                   </Link>
                 </li>
               </ul>

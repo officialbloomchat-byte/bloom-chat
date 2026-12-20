@@ -4,9 +4,17 @@ import { Navbar } from "@/components/Navbar";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { WaitlistProvider } from "@/components/WaitlistContext";
 import { siteConfig } from "@/config/site";
+import { isIndexable, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: siteConfig.name,
+  robots: {
+    index: isIndexable,
+    follow: true,
+    googleBot: { index: isIndexable, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
@@ -19,13 +27,6 @@ export const metadata: Metadata = {
     icon: "/images/bloom-icon.png",
     apple: "/images/bloom-icon.png",
   },
-  keywords: [
-    "Bloom Chat",
-    "dating app",
-    "meaningful dating",
-    "verified dating chat",
-    "privacy-first dating",
-  ],
 };
 
 export default function RootLayout({
@@ -35,6 +36,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-full flex flex-col bg-white text-ink">
         <WaitlistProvider>
           <SmoothScrollProvider>

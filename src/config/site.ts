@@ -7,8 +7,8 @@ export const siteConfig = {
   name: "Bloom Chat",
   tagline: "Where Genuine Sparks Turn Into Real Conversations",
   description:
-    "Bloom Chat is a modern, safety-first dating and meaningful conversation platform designed for authentic connections, verified profiles, and private chat.",
-  domain: "https://bloomchat.app",
+    "Meet new people on Bloom Chat: random stranger chat, dating connections, audio and video conversations, and a creator community for adults 18+.",
+  domain: "https://bloomchat.in",
   establishedYear: 2026,
   legalEntity: "Bloom Chat Technologies Pvt. Ltd.",
   copyrightNotice:
