@@ -45,8 +45,10 @@ site continues to offer early access; it does not claim public broadcasting,
 guaranteed income or guaranteed relationships.
 
 - Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS public origin **before building**
-  if it differs from the existing `https://bloomchat.in` default. It controls
+  if it differs from the existing `https://www.bloomchat.in` default. It controls
   canonical links, social URLs, structured data and the sitemap together.
+  Vercel redirects `bloomchat.in` to `www.bloomchat.in`; the previous apex
+  environment value is normalized to HTTPS www to avoid canonical redirects.
 - For staging outside Vercel, build with `SEO_INDEXABLE=false`. Vercel preview
   and development deployments automatically use noindex metadata, disallow
   crawling and publish an empty sitemap. For production, leave this variable

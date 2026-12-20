@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 
 // Run against `next start` so this checks actual HTTP output, without client JS.
 const base = process.env.SEO_TEST_URL || "http://localhost:3000";
-const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bloomchat.in").origin;
+const configuredOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.bloomchat.in");
+if (configuredOrigin.hostname === "bloomchat.in") {
+  configuredOrigin.hostname = "www.bloomchat.in";
+  configuredOrigin.protocol = "https:";
+  configuredOrigin.port = "";
+}
+const origin = configuredOrigin.origin;
 const indexable = process.env.SEO_INDEXABLE !== "false" && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
 const paths = ["/", "/random-stranger-chat", "/dating", "/creators", "/privacy", "/terms"];
 const titles = new Set();
@@ -18,6 +24,7 @@ function tags(html, name) {
 for (const path of paths) {
   const response = await fetch(new URL(path, base));
   assert.equal(response.status, 200, path);
+  assert.equal(response.redirected, false, `${path}: public SEO URLs must not redirect`);
   const html = await response.text();
   const title = html.match(/<title>(.*?)<\/title>/s)?.[1];
   assert.ok(title && !titles.has(title), `${path}: missing or duplicate title`);

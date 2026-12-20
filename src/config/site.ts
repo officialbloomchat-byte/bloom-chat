@@ -8,7 +8,7 @@ export const siteConfig = {
   tagline: "Where Genuine Sparks Turn Into Real Conversations",
   description:
     "Meet new people on Bloom Chat: random stranger chat, dating connections, audio and video conversations, and a creator community for adults 18+.",
-  domain: "https://bloomchat.in",
+  domain: "https://www.bloomchat.in",
   establishedYear: 2026,
   legalEntity: "Bloom Chat Technologies Pvt. Ltd.",
   copyrightNotice:

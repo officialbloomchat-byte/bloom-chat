@@ -6,6 +6,13 @@ const configuredUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || siteConfig.dom
 if (!['http:', 'https:'].includes(configuredUrl.protocol) || configuredUrl.username || configuredUrl.password) {
   throw new Error("NEXT_PUBLIC_SITE_URL must be an HTTP(S) public site URL");
 }
+// Vercel redirects the apex domain to www. Keep SEO URLs on the serving host,
+// including builds that still have the previous apex URL in their environment.
+if (configuredUrl.hostname === "bloomchat.in") {
+  configuredUrl.hostname = "www.bloomchat.in";
+  configuredUrl.protocol = "https:";
+  configuredUrl.port = "";
+}
 export const siteUrl = configuredUrl.origin;
 export const isIndexable = process.env.SEO_INDEXABLE !== "false"
   && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
